@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <BaseOutputPath>$(SolutionDir)build/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(SolutionDir)build/$(MSBuildProjectName)/obj/</BaseIntermediateOutputPath>
+    <RestoreOutputPath>$(BaseIntermediateOutputPath)</RestoreOutputPath>
+    <RestorePackagesPath>build\packages\</RestorePackagesPath>
+    <OutputPath>$(SolutionDir)build\$(Configuration)\</OutputPath>
+  </PropertyGroup>
+</Project>
+
+
