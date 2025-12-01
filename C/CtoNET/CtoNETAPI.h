@@ -6,14 +6,14 @@
 
 typedef struct CtoNETAPI {
     void (*SetLogging)(int detail);
-    InteropHandle (*LoadAssembly)(char16_t* name);
-    InteropHandle (*LoadAssemblyFullName)(char16_t* name);
-    InteropHandle (*LoadAssemblyFile)(char16_t* name);
+    InteropHandle (*LoadAssembly)(const char16_t* name);
+    InteropHandle (*LoadAssemblyFullName)(const char16_t* name);
+    InteropHandle (*LoadAssemblyFile)(const char16_t* name);
     void (*LoadedAssemblies)(InteropData *result);
-    InteropHandle (*TypeNamed)(char16_t* name);
+    InteropHandle (*TypeNamed)(const char16_t* name);
     void (*FreeGCHandle)(InteropHandle handle);
     void (*FreeHGlobal)(void* data);
-    char16_t* (*ObjectName)(InteropHandle hObject);
+    const char16_t* (*ObjectName)(InteropHandle hObject);
 
     void (*InvokeConstructor)(
         InteropHandle type,
@@ -32,7 +32,7 @@ typedef struct CtoNETAPI {
         const char16_t *aSelector,
         int argCount, InteropData *args, InteropData* data);
     InteropHandle (*CollectionOf)(InteropHandle aType, int size);
-    InteropHandle (*EnumerationFromKey)(InteropHandle aType, char16_t* name);
+    InteropHandle (*EnumerationFromKey)(InteropHandle aType, const char16_t* name);
     InteropHandle (*EnumerationFromValue)(InteropHandle aType, int value);
 } CtoNETAPI;
 

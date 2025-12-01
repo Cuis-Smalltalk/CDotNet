@@ -93,7 +93,7 @@ extern "C"
 	CTONET_LINKAGE void CDECL SetLogging(int detail);
 
 
-	CTONET_LINKAGE InteropHandle CDECL TypeNamed(char16_t* name);
+	CTONET_LINKAGE InteropHandle CDECL TypeNamed(const char16_t* name);
 
 	/**
 	 *  Frees a handle to a .net object, so that the .net runtime can release the object when appropiate
@@ -105,27 +105,27 @@ extern "C"
 	/**
 	 * Returns the result of toString applied to the passed object. Memory must be freed using FreeHGlobal 
 	**/
-	CTONET_LINKAGE char16_t* CDECL ObjectName(InteropHandle hObject);
+	CTONET_LINKAGE const char16_t* CDECL ObjectName(InteropHandle hObject);
 
 	/**
 	 *  Loads by assembly partial name, using the GAC or probing paths (using Assembly.LoadWithPartialName). All deps
 	 *  are also loaded. Can silently fail returning null. Also returns null if no dll is found. 
 	 *  Otherwise, returns a handle to either assembly or, on some failures, an exception wrapper.
 	**/
-	CTONET_LINKAGE InteropHandle CDECL LoadAssembly(char16_t* name);
+	CTONET_LINKAGE InteropHandle CDECL LoadAssembly(const char16_t* name);
 
 	/**
 	 *  Loads by assembly full name, using the GAC or probing paths (using Assembly.Load). All deps are also loaded.
 	 *  Returns null if no dll is found, otherwise a handle to either assembly or, on failure, an exception wrapper
 	**/
-	CTONET_LINKAGE InteropHandle CDECL LoadAssemblyFullName(char16_t* name);
+	CTONET_LINKAGE InteropHandle CDECL LoadAssemblyFullName(const char16_t* name);
 	
 	/**
 	 *  Loads by assembly file path, (must be absolute, as it uses Assembly.LoadFrom). During caching, it manually
 	 *  loads deps, of the loaded assembly, one by one.
 	 *  Returns null if no dll is found, otherwise a handle to either assembly or, on failure, an exception wrapper
 	**/
-	CTONET_LINKAGE InteropHandle CDECL LoadAssemblyFile(char16_t* name);
+	CTONET_LINKAGE InteropHandle CDECL LoadAssemblyFile(const char16_t* name);
 
 	/**
 	 * Returns (in result arg) an array of all of our loaded assemblies
@@ -138,7 +138,7 @@ extern "C"
 	CTONET_LINKAGE void CDECL InvokeSelectorCastType(const char16_t *selector, InteropHandle aType, InteropHandle aReceiver, int argCount, InteropData *args, InteropData *result);
 	CTONET_LINKAGE void CDECL InvokeStaticSelector(InteropHandle aType, const char16_t *aSelector, int argCount, InteropData *args, InteropData* data);
 	CTONET_LINKAGE InteropHandle CDECL CollectionOf(InteropHandle aType, int size);
-	CTONET_LINKAGE InteropHandle CDECL EnumerationFromKey(InteropHandle aType, char16_t* name);
+	CTONET_LINKAGE InteropHandle CDECL EnumerationFromKey(InteropHandle aType, const char16_t* name);
 	CTONET_LINKAGE InteropHandle CDECL EnumerationFromValue(InteropHandle aType, int value);
 	
 }   // "C"

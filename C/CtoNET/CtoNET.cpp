@@ -42,7 +42,7 @@ extern "C"
 		api->SetLogging(detail);
 	}
 
-	CTONET_LINKAGE InteropHandle CDECL TypeNamed(char16_t *name)
+	CTONET_LINKAGE InteropHandle CDECL TypeNamed(const char16_t *name)
 	{
 		return api->TypeNamed(name);
 	}
@@ -57,23 +57,23 @@ extern "C"
 		api->FreeHGlobal(data);
 	}
 
-	CTONET_LINKAGE char16_t* CDECL ObjectName(InteropHandle hObject)
+	CTONET_LINKAGE const char16_t* CDECL ObjectName(InteropHandle hObject)
 	{
-		return ((char16_t*)(void*)api->ObjectName(hObject));
+		return ((const char16_t*)(void*)api->ObjectName(hObject));
 	}
 
-	CTONET_LINKAGE InteropHandle CDECL LoadAssembly(char16_t *name)
+	CTONET_LINKAGE InteropHandle CDECL LoadAssembly(const char16_t *name)
 	{
 		std::cout << "[C] Loading assembly: " << name << std::endl;
 		return  api->LoadAssembly(name);
 	}
 
-	CTONET_LINKAGE InteropHandle CDECL LoadAssemblyFullName(char16_t *name)
+	CTONET_LINKAGE InteropHandle CDECL LoadAssemblyFullName(const char16_t *name)
 	{
 		return api->LoadAssemblyFullName(name);
 	}
 
-	CTONET_LINKAGE InteropHandle CDECL LoadAssemblyFile(char16_t *name)
+	CTONET_LINKAGE InteropHandle CDECL LoadAssemblyFile(const char16_t *name)
 	{
 		return api->LoadAssemblyFile(name);
 	}
@@ -109,7 +109,7 @@ extern "C"
 		return api->CollectionOf(aType, size);
 	}
 
-	CTONET_LINKAGE InteropHandle CDECL EnumerationFromKey(InteropHandle aType, char16_t *name)
+	CTONET_LINKAGE InteropHandle CDECL EnumerationFromKey(InteropHandle aType, const char16_t *name)
 	{
 		return api->EnumerationFromKey(aType, name);
 	}
