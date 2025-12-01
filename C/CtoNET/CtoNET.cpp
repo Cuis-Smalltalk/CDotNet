@@ -42,6 +42,11 @@ extern "C"
 		api->SetLogging(detail);
 	}
 
+	CTONET_LINKAGE void CDECL ObjectToString(InteropData *object)
+	{
+		api->ObjectToString(object);
+	}
+
 	CTONET_LINKAGE InteropHandle CDECL TypeNamed(const char16_t *name)
 	{
 		return api->TypeNamed(name);
@@ -57,66 +62,24 @@ extern "C"
 		api->FreeHGlobal(data);
 	}
 
-	CTONET_LINKAGE const char16_t* CDECL ObjectName(InteropHandle hObject)
+	CTONET_LINKAGE void CDECL Construct(InteropHandle type, long argCount, InteropData *args, InteropData *result)
 	{
-		return ((const char16_t*)(void*)api->ObjectName(hObject));
+		api->Construct(type, argCount, args, result);
 	}
 
-	CTONET_LINKAGE InteropHandle CDECL LoadAssembly(const char16_t *name)
+	CTONET_LINKAGE void CDECL Send(const char16_t *selector, InteropHandle receiver, long argCount, InteropData *args, InteropData *result)
 	{
-		std::cout << "[C] Loading assembly: " << name << std::endl;
-		return  api->LoadAssembly(name);
+		api->Send(selector, receiver, argCount, args, result);
 	}
 
-	CTONET_LINKAGE InteropHandle CDECL LoadAssemblyFullName(const char16_t *name)
+	CTONET_LINKAGE void CDECL SendCasting(const char16_t *selector, InteropHandle type, InteropHandle receiver, int argCount, InteropData *args, InteropData *result)
 	{
-		return api->LoadAssemblyFullName(name);
+		api->SendCasting(selector, type, receiver, argCount, args, result);
 	}
 
-	CTONET_LINKAGE InteropHandle CDECL LoadAssemblyFile(const char16_t *name)
+	CTONET_LINKAGE void CDECL SendStatic(const char16_t *selector, InteropHandle type, int argCount, InteropData *args, InteropData *result)
 	{
-		return api->LoadAssemblyFile(name);
-	}
-
-
-	CTONET_LINKAGE void CDECL LoadedAssemblies(InteropData *result)
-	{
-		api->LoadedAssemblies(result);
-	}
-
-	CTONET_LINKAGE void CDECL InvokeConstructor(InteropHandle type, long argCount, InteropData *args, InteropData *result)
-	{
-		api->InvokeConstructor(type, argCount, args, result);
-	}
-
-	CTONET_LINKAGE void CDECL InvokeSelector(const char16_t *selector, InteropHandle receiver, long argCount, InteropData *args, InteropData *result)
-	{
-		api->InvokeSelector(selector, receiver, argCount, args, result);
-	}
-
-	CTONET_LINKAGE void CDECL InvokeSelectorCastType(const char16_t *selector, InteropHandle aType, InteropHandle aReceiver, int argCount, InteropData *args, InteropData *result)
-	{
-		api->InvokeSelectorCastType(selector, aType, aReceiver, argCount, args, result);
-	}
-
-	CTONET_LINKAGE void CDECL InvokeStaticSelector(InteropHandle aType, const char16_t *aSelector, int argCount, InteropData *args, InteropData *result)
-	{
-		api->InvokeStaticSelector(aType, aSelector, argCount, args, result);
-	}
-
-	CTONET_LINKAGE InteropHandle CDECL CollectionOf(InteropHandle aType, int size)
-	{
-		return api->CollectionOf(aType, size);
-	}
-
-	CTONET_LINKAGE InteropHandle CDECL EnumerationFromKey(InteropHandle aType, const char16_t *name)
-	{
-		return api->EnumerationFromKey(aType, name);
-	}
-
-	CTONET_LINKAGE InteropHandle CDECL EnumerationFromValue(InteropHandle aType, int value)
-	{
-		return api->EnumerationFromValue(aType, value);
+		api->SendStatic(selector, type, argCount, args, result);
 	}
 
 }   // "C"
