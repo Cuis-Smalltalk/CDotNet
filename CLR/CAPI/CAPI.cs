@@ -60,5 +60,19 @@ namespace CtoNET
                 return (IntPtr)0;
             return GCHandle.ToIntPtr(GCHandle.Alloc(obj));
         }
+
+        public static Array convertPtrToArray(Int64 size, IntPtr data)
+        {
+            Array answer = Array.CreateInstance(typeof(Object), size);
+            int structSize = Marshal.SizeOf(typeof(InteropData));
+            for (int i = 0; i < size; i++)
+            {
+                IntPtr elemPtr = IntPtr.Add(data, i * structSize);
+                InteropData elem = (InteropData)Marshal.PtrToStructure(elemPtr, typeof(InteropData));
+                answer.SetValue(elem.asObject(), i);
+            }
+
+            return answer;
+        }
     }
 }

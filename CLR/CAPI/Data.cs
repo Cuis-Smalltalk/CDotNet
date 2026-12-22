@@ -106,5 +106,60 @@ namespace CtoNET
                     break;
             }
         }
+
+        public object asObject()
+        {
+            GCHandle gch;
+            TypeCode typeCode = (TypeCode)this.dataType;
+            switch (typeCode)
+            {
+                case TypeCode.Empty:
+                    return null;
+                case TypeCode.DBNull:
+                    return null;
+                case TypeCode.Boolean:
+                    return (this.int32.Equals(1));
+                case TypeCode.SByte:
+                    return (SByte)(this.int32);
+                case TypeCode.Byte:
+                    return (Byte)(this.int32);
+                case TypeCode.Int16:
+                    return (Int16)(this.int32);
+                case TypeCode.UInt16:
+                    return (UInt16)(this.uint32);
+                case TypeCode.UInt32:
+                    return this.uint32;
+                case TypeCode.UInt64:
+                    return this.uint64;
+                case TypeCode.Char:
+                    return System.Convert.ToChar(this.int32);
+                case TypeCode.Int64:
+                    return (Int64)(this.int64);
+                case TypeCode.Int32:
+                    return (Int32)(this.int32);
+                case TypeCode.Decimal:
+                    return (Decimal)(this.quad);
+                case TypeCode.Double:
+                    return this.quad;
+                case TypeCode.Single:
+                    return (Single)(this.quad);
+                case TypeCode.String:
+                    return Marshal.PtrToStringUni(this.ptr);
+                case TypeCode.Object:
+                case (TypeCode)27: // ExceptionWrapper
+                    if (this.ptr == (IntPtr)0)
+                    {
+                        return null;
+                    }
+                    gch = GCHandle.FromIntPtr((IntPtr)(this.ptr));
+                    return gch.Target;
+                case (TypeCode)26:
+                    long size = this.arraySize;
+                    return CAPI.convertPtrToArray(size, this.ptr);
+                default:
+                    gch = GCHandle.FromIntPtr((IntPtr)(this.ptr));
+                    return gch.Target;
+            }
+        }
     }
 }
