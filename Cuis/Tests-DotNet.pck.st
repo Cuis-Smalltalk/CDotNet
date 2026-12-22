@@ -52,3 +52,25 @@ test030valuesAreConverted
 		data := each asDotNETData.
 		self assert: each equals: data value.
 		data freeString]! !
+
+!DotNetTest methodsFor: 'as yet unclassified' stamp: 'JEP 22/Dec/2026 13:15:00'!
+test040refSendsMessages
+
+	| list |
+	list := (DotNETRef typeNamed: 'System.Collections.ArrayList') construct.
+	list send: 'Add' with: 42.
+	list send: 'Add' with: 'hello'.
+	self assert: 2 equals: (list send: 'get_Count').
+	self assert: (list send: 'Contains' with: 42).
+	self deny: (list send: 'Contains' with: 43).
+	self assert: 'hello' equals: (list send: 'get_Item' with: 1).
+	list release! !
+
+!DotNetTest methodsFor: 'as yet unclassified' stamp: 'JEP 22/Dec/2026 13:15:00'!
+test041refSignalsErrors
+
+	| math |
+	self should: [DotNETRef typeNamed: 'No.Such.Type'] raise: DotNETError.
+	math := DotNETRef typeNamed: 'System.Math'.
+	self should: [math sendStatic: 'NoSuchMethod' withArguments: #()] raise: DotNETError.
+	self assert: 3.0 equals: (math sendStatic: 'Sqrt' withArguments: #(9.0))! !

@@ -47,6 +47,26 @@ DotNETInteropData class
 	instanceVariableNames: ''!
 
 
+!classDefinition: #DotNETError category: #'DotNet-Core'!
+Error subclass: #DotNETError
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'DotNet-Core'!
+!classDefinition: 'DotNETError class' category: #'DotNet-Core'!
+DotNETError class
+	instanceVariableNames: ''!
+
+!classDefinition: #DotNETRef category: #'DotNet-Core'!
+Object subclass: #DotNETRef
+	instanceVariableNames: 'address'
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'DotNet-Core'!
+!classDefinition: 'DotNETRef class' category: #'DotNet-Core'!
+DotNETRef class
+	instanceVariableNames: ''!
+
 !DotNETTypeCodes class methodsFor: 'as yet unclassified' stamp: 'JEP 28/Jan/2026 16:03:25'!
 initialize
 	"
@@ -396,7 +416,7 @@ value
 	(type = InteropUInt16 or: [type = InteropUInt32]) ifTrue: [^self uint32].
 	type = InteropString ifTrue: [^self ptr utf16StringAt: 1 maxLength: nil stopAtNull: true].
 	(type between: InteropSByte and: InteropInt32) ifTrue: [^self int32].
-	^self ptr! !
+	^DotNETRef on: self ptr! !
 
 !Boolean methodsFor: '*DotNet-Core' stamp: 'JEP 22/Dec/2026 13:15:00'!
 asDotNETData
@@ -421,4 +441,79 @@ asDotNETData
 !UndefinedObject methodsFor: '*DotNet-Core' stamp: 'JEP 22/Dec/2026 13:15:00'!
 asDotNETData
 	^DotNETInteropData new beEmpty! !
+
+!DotNETInteropData methodsFor: 'accessing' stamp: 'JEP 22/Dec/2026 13:15:00'!
+takeValue
+	"Answer the value of a result, releasing what .NET allocated for it."
+	| value |
+	value := self value.
+	self dataType = InteropString ifTrue: [CtoNET current FreeHGlobal: self ptr].
+	self dataType = InteropExceptionWrapper ifTrue: [^[DotNETError signal: value printString] ensure: [value release]].
+	^value! !
+
+!DotNETRef methodsFor: 'initialization' stamp: 'JEP 22/Dec/2026 13:15:00'!
+address: anExternalAddress
+	address := anExternalAddress! !
+
+!DotNETRef methodsFor: 'converting' stamp: 'JEP 22/Dec/2026 13:15:00'!
+asDotNETData
+	^DotNETInteropData new beObject; ptr: address! !
+
+!DotNETRef methodsFor: 'calling' stamp: 'JEP 22/Dec/2026 13:15:00'!
+construct
+	^self constructWithArguments: #()! !
+
+!DotNETRef methodsFor: 'calling' stamp: 'JEP 22/Dec/2026 13:15:00'!
+constructWithArguments: anArray
+	^self with: anArray do: [:args :result |
+		CtoNET current Construct: address argCount: anArray size args: args result: result]! !
+
+!DotNETRef methodsFor: 'calling' stamp: 'JEP 22/Dec/2026 13:15:00'!
+send: aString
+	^self send: aString withArguments: #()! !
+
+!DotNETRef methodsFor: 'calling' stamp: 'JEP 22/Dec/2026 13:15:00'!
+send: aString with: anObject
+	^self send: aString withArguments: {anObject}! !
+
+!DotNETRef methodsFor: 'calling' stamp: 'JEP 22/Dec/2026 13:15:00'!
+send: aString withArguments: anArray
+	^self with: anArray do: [:args :result |
+		CtoNET current Send: aString asUtf16Bytes receiver: address argCount: anArray size args: args result: result]! !
+
+!DotNETRef methodsFor: 'calling' stamp: 'JEP 22/Dec/2026 13:15:00'!
+sendStatic: aString withArguments: anArray
+	^self with: anArray do: [:args :result |
+		CtoNET current SendStatic: aString asUtf16Bytes type: address argCount: anArray size args: args result: result]! !
+
+!DotNETRef methodsFor: 'printing' stamp: 'JEP 22/Dec/2026 13:15:00'!
+printOn: aStream
+	address isNull ifTrue: [^super printOn: aStream].
+	aStream nextPutAll: (CtoNET current objectToString: self asDotNETData)! !
+
+!DotNETRef methodsFor: 'releasing' stamp: 'JEP 22/Dec/2026 13:15:00'!
+release
+	address isNull ifTrue: [^self].
+	CtoNET current FreeGCHandle: address.
+	address := ExternalAddress new! !
+
+!DotNETRef methodsFor: 'private' stamp: 'JEP 22/Dec/2026 13:15:00'!
+with: anArray do: aBlock
+	| data buffer result |
+	data := anArray collect: [:each | each asDotNETData].
+	buffer := ByteArray streamContents: [:stream | data do: [:each | stream nextPutAll: each getHandle]].
+	result := DotNETInteropData new.
+	[aBlock value: buffer value: result getHandle] ensure: [data do: [:each | each freeString]].
+	^result takeValue! !
+
+!DotNETRef class methodsFor: 'instance creation' stamp: 'JEP 22/Dec/2026 13:15:00'!
+on: anExternalAddress
+	^self new address: anExternalAddress! !
+
+!DotNETRef class methodsFor: 'instance creation' stamp: 'JEP 22/Dec/2026 13:15:00'!
+typeNamed: aString
+	| type |
+	type := (CtoNET current TypeNamed: aString asUtf16Bytes) getHandle.
+	type isNull ifTrue: [DotNETError signal: 'type not found: ', aString].
+	^self on: type! !
 DotNETTypeCodes initialize!
