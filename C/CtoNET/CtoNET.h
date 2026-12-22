@@ -97,8 +97,8 @@ extern "C"
 
 	CTONET_LINKAGE InteropHandle CDECL TypeNamed(const char16_t* name);
 
-	CTONET_LINKAGE void CDECL Construct(InteropHandle type, long argCount, InteropData *args, InteropData *result);
-	CTONET_LINKAGE void CDECL Send(const char16_t *selector, InteropHandle receiver, long argCount, InteropData *args, InteropData *result);
+	CTONET_LINKAGE void CDECL Construct(InteropHandle type, int argCount, InteropData *args, InteropData *result);
+	CTONET_LINKAGE void CDECL Send(const char16_t *selector, InteropHandle receiver, int argCount, InteropData *args, InteropData *result);
 	CTONET_LINKAGE void CDECL SendCasting(const char16_t *selector, InteropHandle aType, InteropHandle aReceiver, int argCount, InteropData *args, InteropData *result);
 	CTONET_LINKAGE void CDECL SendStatic(const char16_t *aSelector, InteropHandle aType, int argCount, InteropData *args, InteropData* data);
 

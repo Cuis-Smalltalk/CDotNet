@@ -67,12 +67,12 @@ extern "C"
 		api->FreeHGlobal(data);
 	}
 
-	CTONET_LINKAGE void CDECL Construct(InteropHandle type, long argCount, InteropData *args, InteropData *result)
+	CTONET_LINKAGE void CDECL Construct(InteropHandle type, int argCount, InteropData *args, InteropData *result)
 	{
 		api->Construct(type, argCount, args, result);
 	}
 
-	CTONET_LINKAGE void CDECL Send(const char16_t *selector, InteropHandle receiver, long argCount, InteropData *args, InteropData *result)
+	CTONET_LINKAGE void CDECL Send(const char16_t *selector, InteropHandle receiver, int argCount, InteropData *args, InteropData *result)
 	{
 		api->Send(selector, receiver, argCount, args, result);
 	}
