@@ -85,7 +85,7 @@ namespace CtoNET
 
         public object Send(string selector, object receiver, object[] args)
         {
-            return SendTyped(selector, receiver.GetType(), receiver, args);
+            return SendTyped(selector, receiver?.GetType(), receiver, args);
         }
 
         public object SendTyped(string selector, Type aType, object receiver, object[] args)
