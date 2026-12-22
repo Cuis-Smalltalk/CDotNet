@@ -49,7 +49,11 @@ jobs:
           cp ${{ matrix.lib }} dist/
           cp C/CtoNET/CtoNET.h Cuis/*.st LICENSE dist/DotNet/
           cd dist
-          cmake -E tar cf ../ctonet-${{ matrix.name }}.zip --format=zip -- *
+          if [ "$RUNNER_OS" = Windows ]; then
+            cmake -E tar cf ../ctonet-${{ matrix.name }}.zip --format=zip -- *
+          else
+            tar czf ../ctonet-${{ matrix.name }}.tar.gz *
+          fi
 
       - name: Test from Cuis
         if: runner.os != 'Windows'
@@ -57,7 +61,7 @@ jobs:
         run: |
           git clone -q --depth 1 https://github.com/Cuis-Smalltalk/Cuis-Smalltalk-Dev.git "$RUNNER_TEMP/cuis/Cuis-Smalltalk-Dev"
           tests="$PWD/.github/cuis-tests.st"
-          unzip -q ctonet-${{ matrix.name }}.zip -d "$RUNNER_TEMP/cuis/Cuis-Smalltalk-Dev"
+          tar xzf ctonet-${{ matrix.name }}.tar.gz -C "$RUNNER_TEMP/cuis/Cuis-Smalltalk-Dev"
           cd "$RUNNER_TEMP/cuis/Cuis-Smalltalk-Dev"
           if [ "$RUNNER_OS" = macOS ]; then
             CuisVM.app/Contents/MacOS/Squeak -headless CuisImage/Cuis*.image -s "$tests"
@@ -70,4 +74,21 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: ctonet-${{ matrix.name }}
-          path: ctonet-${{ matrix.name }}.zip
+          path: ctonet-${{ matrix.name }}.*
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: packages
+          merge-multiple: true
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" packages/* --repo "$GITHUB_REPOSITORY" --generate-notes
