@@ -41,3 +41,5 @@ target_link_libraries(ctonet PRIVATE
 add_executable(ctonet_test test/main.cpp)
 target_include_directories(ctonet_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(ctonet_test ctonet)
+enable_testing()
+add_test(NAME ctonet_test COMMAND ctonet_test WORKING_DIRECTORY ${CMAKE_BINARY_DIR})

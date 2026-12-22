@@ -6,6 +6,13 @@
 #include <string>
 #include <iostream>
 
+void check(bool ok, const char *what)
+{
+    printf("%s: %s\n", ok ? "ok" : "FAILED", what);
+    if (!ok)
+        throw std::runtime_error(what);
+}
+
 void PrintObject(InteropData *object)
 {
     char16_t* str = ObjectToString(object);
@@ -58,23 +65,19 @@ void useSet(InteropHandle set)
 
 
     Send(u"get_Count", set, 0, NULL, &result);
-    printf("Count = %d\n", result.int32);
+    check(result.dataType == TypeCodes::Int32 && result.int32 == 2, "Count is 2");
 
     arg.dataType = TypeCodes::Int32;
     arg.int32 = 42;
     Send(u"Contains", set, 1, &arg, &result);
-    printf("Contains 42 = %d\n", result.int32);
+    check(result.dataType == TypeCodes::Boolean && result.int32 == 1, "Contains 42");
 }
 
 void init()
 {
-    int ok = InitHostingDotNETCore();
-    printf("CtoNET API loaded succeeded: %d\n", ok);
-    if (!ok)
-    {
-        throw std::runtime_error("Failed to initialize .NET Core hosting");
-    }
-    SetLogging(1);
+    check(!Started(), "not started yet");
+    check(InitHostingDotNETCore(), "InitHostingDotNETCore");
+    check(Started(), "started");
 }
 
 void testSet()
@@ -103,6 +106,13 @@ void testSet()
 
 int main(int argc, char **argv)
 {
-    testSet();
+    try
+    {
+        testSet();
+    }
+    catch (const std::exception &e)
+    {
+        return 1;
+    }
     return 0;
 }
