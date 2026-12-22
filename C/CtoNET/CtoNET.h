@@ -93,6 +93,8 @@ extern "C"
 	CTONET_LINKAGE bool CDECL InitHostingDotNETFramework();
 	CTONET_LINKAGE bool CDECL InitHostingDotNETCore();
 
+	CTONET_LINKAGE bool CDECL Started();
+
 	CTONET_LINKAGE InteropHandle CDECL TypeNamed(const char16_t* name);
 
 	CTONET_LINKAGE void CDECL Construct(InteropHandle type, long argCount, InteropData *args, InteropData *result);

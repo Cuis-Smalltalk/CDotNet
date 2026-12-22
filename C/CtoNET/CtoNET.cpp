@@ -15,25 +15,30 @@ extern "C"
 
 	CTONET_LINKAGE bool CDECL InitHostingDotNETFramework()
 	{
-		if (api != nullptr)
+		if (Started())
 		{
 			std::cout << "[C] .NET already initialized." << std::endl;
 			return false;
 		}
 
 		api = LoadDotNETFrameworkAndBridgeAssembly();
-		return api != nullptr;
+		return Started();
 	}
 
 	CTONET_LINKAGE bool CDECL InitHostingDotNETCore()
 	{
-		if (api != nullptr)
+		if (Started())
 		{
 			std::cout << "[C] .NET already initialized." << std::endl;
 			return false;
 		}
 
 		api = LoadDotNETCoreAndBridgeAssembly();
+		return Started();
+	}
+
+	CTONET_LINKAGE bool CDECL Started()
+	{
 		return api != nullptr;
 	}
 
