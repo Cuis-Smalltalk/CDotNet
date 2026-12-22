@@ -11,7 +11,6 @@
 
 #include <cstdlib>
 #include <cassert>
-#include <string>
 #include <filesystem>
 
 #include <nethost.h>
@@ -19,6 +18,7 @@
 #include <hostfxr.h>
 
 #ifdef _WIN32
+  #define WIN32_LEAN_AND_MEAN
   #include <Windows.h>
   #define STDCALL __cdecl
 
@@ -39,7 +39,7 @@ typedef struct fxr_api_t {
 
 // Pseudo portable dynamic library loading
 #ifdef _WIN32
-#define STR (x) L##x
+#define STR(x) L##x
 void* load_library(const wchar_t* path) {
     return (void*)::LoadLibraryW(path);
 }
@@ -47,8 +47,8 @@ void* load_library(const wchar_t* path) {
 #define STR(x) x
 void* load_library(const char* path) {
     return dlopen(path, RTLD_LAZY | RTLD_LOCAL);
-#endif
 }
+#endif
 
 void* get_export(void* handle, const char* name) {
 #ifdef _WIN32
@@ -75,7 +75,7 @@ bool load_hostfxr(fxr_api_t *fxr_api)
     void *lib = load_library(buffer);
     if (!lib)
     {
-        std::cerr << "Failed to load hostfxr library: " << buffer << std::endl;
+        std::cerr << "Failed to load hostfxr library: " << std::filesystem::path(buffer) << std::endl;
         return false;
     }
 
@@ -124,22 +124,19 @@ CtoNETAPI* LoadDotNETCoreAndBridgeAssembly()
     }
 
     // Step 2: Initialize the hostfxr and get the function pointer to load assemblies
-    const char_t *config_path = STR("./CtoNET-CLR/CAPI.runtimeconfig.json");
+    const std::filesystem::path root_path = std::filesystem::current_path() / "CtoNET-CLR";
+    const std::filesystem::path config_path = root_path / "CAPI.runtimeconfig.json";
     load_assembly_and_get_function_pointer_fn load_assembly_and_get_function_pointer = nullptr;
-    load_assembly_and_get_function_pointer = get_dotnet_load_assembly(&fxr_api, config_path);
+    load_assembly_and_get_function_pointer = get_dotnet_load_assembly(&fxr_api, config_path.c_str());
 
     assert(load_assembly_and_get_function_pointer != nullptr && "Failure: get_dotnet_load_assembly()");
 
     // Define the path to the .NET assembly and the type/method we want to invoke
-    const std::string root_path = std::filesystem::current_path().string() + "/CtoNET-CLR/";
-    //const std::string dotnetlib_path = root_path + STR("InteropExample.dll");
-    //const char_t *dotnet_type = STR("DotNetLib.Lib, InteropExample");
-    const std::string dotnetlib_path = root_path + STR("CAPI.dll");
+    const std::filesystem::path dotnetlib_path = root_path / "CAPI.dll";
     const char_t *dotnet_type = STR("CtoNET.CAPI, CAPI");
     const char_t *dotnet_type_method = STR("InitForDotNETCore");
 
     std::cout << "Loading managed assembly: " << dotnetlib_path << std::endl;
-    std::cout << "Getting function pointer to " << dotnet_type << "." << dotnet_type_method << std::endl;
 
     // Step 3: Load the assembly and get the function pointer to the InitDelegate method
     void* init_ptr = nullptr;
@@ -148,7 +145,7 @@ CtoNETAPI* LoadDotNETCoreAndBridgeAssembly()
          dotnetlib_path.c_str(),
          dotnet_type,
          dotnet_type_method,
-         "CtoNET.InitDelegate, CAPI",
+         STR("CtoNET.InitDelegate, CAPI"),
          nullptr,
          (void**)&init_ptr);
 

@@ -10,18 +10,6 @@
 
   #else
     #define CTONET_LINKAGE __declspec(dllimport)
-
-    #if defined(_MSC_VER)
-      #if defined(_M_IX86)
-        #pragma comment(lib, "CtoNETFramework-Win32.lib")
-      #elif defined(_M_X64)
-        #pragma comment(lib, "CtoNETFramework-x64.lib")
-      #elif defined(_M_ARM64)
-        #pragma comment(lib, "CtoNETFramework-arm64.lib")
-      #else
-       // unknown ISA, just link with build system
-      #endif
-    #endif
   #endif
 #else
   #ifdef BUILDING
@@ -31,10 +19,11 @@
   #endif
 #endif
 
-
-
-//#define CDECL __cdecl
-#define CDECL __attribute__((cdecl))
+#ifdef _WIN32
+  #define CDECL __cdecl
+#else
+  #define CDECL
+#endif
 
 extern "C"
 {

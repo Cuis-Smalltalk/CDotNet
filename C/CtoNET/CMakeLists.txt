@@ -1,50 +1,41 @@
-cmake_minimum_required(VERSION 3.15)
-project(dotnet_host CXX)
+cmake_minimum_required(VERSION 3.18)
+project(ctonet CXX)
 
 set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
 
-# Find dotnet root path
-execute_process(
-  COMMAND dotnet --info
-  OUTPUT_VARIABLE DOTNET_INFO
-  OUTPUT_STRIP_TRAILING_WHITESPACE
-)
-
-string(REGEX MATCH "Base Path: ([^\r\n]+)" _ "${DOTNET_INFO}")
-set(DOTNET_BASE_PATH "${CMAKE_MATCH_1}")
-string(REGEX MATCH "Host:[^\n]*\n  Version: *([0-9.]+)" _ "${DOTNET_INFO}")
-set(DOTNET_VERSION "${CMAKE_MATCH_1}")
-string(STRIP "${DOTNET_BASE_PATH}" DOTNET_BASE_PATH)
-
-message(STATUS "DOTNET_VERSION = ${DOTNET_VERSION}")
-# hostfxr paths
+# nethost, the static library that finds the installed .NET, comes with the .NET SDK
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "arm64|ARM64|aarch64")
+  set(ARCH arm64)
+else()
+  set(ARCH x64)
+endif()
 if(WIN32)
-  set(HOSTFXR_LIB "${DOTNET_BASE_PATH}hostfxr.dll")
-  set(NETHOST_LIB "${DOTNET_BASE_PATH}nethost.dll")
-  set(NETHOST_INCLUDE "${DOTNET_BASE_PATH}../../packs/Microsoft.NETCore.App.Host.win-x64/${CMAKE_MATCH_1}/include")
+  set(RID win-${ARCH})
 elseif(APPLE)
-  set(HOSTFXR_LIB "${DOTNET_BASE_PATH}/../../host/fxr/${DOTNET_VERSION}/libhostfxr.dylib")
-  set(NETHOST_LIB "${DOTNET_BASE_PATH}/../../packs/Microsoft.NETCore.App.Host.osx-arm64/${DOTNET_VERSION}/runtimes/osx-arm64/native/libnethost.dylib")
-  set(NETHOST_INCLUDE "${DOTNET_BASE_PATH}../../packs/Microsoft.NETCore.App.Host.osx-arm64/${DOTNET_VERSION}/runtimes/osx-arm64/native")
-else() # Linux
-  set(HOSTFXR_LIB "${DOTNET_BASE_PATH}libhostfxr.so")
-  set(NETHOST_LIB "${DOTNET_BASE_PATH}libnethost.so")
-  set(NETHOST_INCLUDE "${DOTNET_BASE_PATH}../packs/Microsoft.NETCore.App.Host.linux-x64/${CMAKE_MATCH_1}/include")
-endif()
-message(STATUS "NETHOST_INCLUDE = ${CLRHOST_INCLUDE}")
-include_directories(${NETHOST_INCLUDE})
-
-# Common source files and link libraries
-set(CTONET_SOURCES CtoNET.cpp DotNETCoreLoader.cpp DotNETFrameworkLoader.cpp)
-set(CTONET_LINK_LIBS ${HOSTFXR_LIB} ${NETHOST_LIB})
-
-if(UNIX)
-  list(APPEND CTONET_LINK_LIBS dl)
+  set(RID osx-${ARCH})
+else()
+  set(RID linux-${ARCH})
 endif()
 
-# Dynamic library target
-add_library(ctonet SHARED ${CTONET_SOURCES})
-target_link_libraries(ctonet ${CTONET_LINK_LIBS})
+execute_process(COMMAND dotnet --list-sdks OUTPUT_VARIABLE DOTNET_SDKS)
+string(REGEX MATCH "\\[([^]]+)\\]" _ "${DOTNET_SDKS}")
+file(TO_CMAKE_PATH "${CMAKE_MATCH_1}/../packs/Microsoft.NETCore.App.Host.${RID}" HOST_PACK)
+file(GLOB NETHOST_DIRS "${HOST_PACK}/*/runtimes/${RID}/native")
+if(NOT NETHOST_DIRS)
+  message(FATAL_ERROR "nethost not found in ${HOST_PACK}")
+endif()
+list(SORT NETHOST_DIRS COMPARE NATURAL)
+list(GET NETHOST_DIRS -1 NETHOST_DIR)
+message(STATUS "NETHOST_DIR = ${NETHOST_DIR}")
+
+add_library(ctonet SHARED CtoNET.cpp DotNETCoreLoader.cpp DotNETFrameworkLoader.cpp)
+target_include_directories(ctonet PRIVATE ${NETHOST_DIR})
+# the .NET Framework loader is not finished
+target_compile_definitions(ctonet PRIVATE NETHOST_USE_AS_STATIC DOTNET_FRAMEWORK_UNSUPPORTED)
+target_link_libraries(ctonet PRIVATE
+  ${NETHOST_DIR}/${CMAKE_STATIC_LIBRARY_PREFIX}$<$<BOOL:${WIN32}>:lib>nethost${CMAKE_STATIC_LIBRARY_SUFFIX}
+  ${CMAKE_DL_LIBS})
 
 # Test program
 add_executable(ctonet_test test/main.cpp)
