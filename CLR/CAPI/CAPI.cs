@@ -43,6 +43,14 @@ namespace CtoNET
             return ptr;
         }
 
+        // From C, the .NET Framework can only invoke methods that take a string and return an int,
+        // so C passes the address where it wants the API pointer
+        public static int InitForDotNETFramework(string address)
+        {
+            Marshal.WriteIntPtr((IntPtr)Int64.Parse(address), InitForDotNETCore());
+            return 0;
+        }
+
         public static void SetLogging(Int32 detail)
         {
             reflection.SetLogging(detail);
