@@ -44,3 +44,11 @@ test020sendStatic
 	result := DotNETInteropData new.
 	ctonet SendStatic: 'Sqrt' asUtf16Bytes type: type getHandle argCount: 1 args: arg getHandle result: result getHandle.
 	self assert: 3.0 equals: result double! !
+
+!DotNetTest methodsFor: 'as yet unclassified' stamp: 'JEP 22/Dec/2026 13:15:00'!
+test030valuesAreConverted
+
+	{nil. true. false. 42. -42. 16r7FFFFFFFFF. -16r7FFFFFFFFF. 16rFFFFFFFFFFFFFFFF. 2.5. $a. 'hello'. ''} do: [:each | | data |
+		data := each asDotNETData.
+		self assert: each equals: data value.
+		data freeString]! !

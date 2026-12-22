@@ -359,4 +359,66 @@ asUtf16Bytes
 						nextPut: (byte >> 8)]
 				withUtf16WordsOf: c codePoint ].
 		outStream nextPut: 0; nextPut: 0 ]! !
+
+!DotNETInteropData methodsFor: 'accessing' stamp: 'JEP 22/Dec/2026 13:15:00'!
+boolean: aBoolean
+	self beBoolean; int32: (aBoolean ifTrue: [1] ifFalse: [0])! !
+
+!DotNETInteropData methodsFor: 'accessing' stamp: 'JEP 22/Dec/2026 13:15:00'!
+character: aCharacter
+	self dataType: InteropChar; int32: aCharacter codePoint! !
+
+!DotNETInteropData methodsFor: 'accessing' stamp: 'JEP 22/Dec/2026 13:15:00'!
+integer: anInteger
+	(anInteger between: -16r80000000 and: 16r7FFFFFFF) ifTrue: [^self dataType: InteropInt32; int32: anInteger].
+	(anInteger between: -16r8000000000000000 and: 16r7FFFFFFFFFFFFFFF) ifTrue: [^self dataType: InteropInt64; int64: anInteger].
+	self dataType: InteropUInt64; uint64: anInteger! !
+
+!DotNETInteropData methodsFor: 'accessing' stamp: 'JEP 22/Dec/2026 13:15:00'!
+string: aString
+	"The copy lives outside the image, and has to be released with freeString."
+	self dataType: InteropString; ptr: aString asUtf16Bytes copyToExternalMemory! !
+
+!DotNETInteropData methodsFor: 'releasing' stamp: 'JEP 22/Dec/2026 13:15:00'!
+freeString
+	self dataType = InteropString ifTrue: [self ptr free]! !
+
+!DotNETInteropData methodsFor: 'accessing' stamp: 'JEP 22/Dec/2026 13:15:00'!
+value
+	| type |
+	type := self dataType.
+	(type = InteropEmpty or: [type = InteropDBNull]) ifTrue: [^nil].
+	type = InteropBoolean ifTrue: [^self int32 ~= 0].
+	type = InteropChar ifTrue: [^Character codePoint: self int32].
+	type = InteropDouble ifTrue: [^self double].
+	type = InteropInt64 ifTrue: [^self int64].
+	type = InteropUInt64 ifTrue: [^self uint64].
+	(type = InteropUInt16 or: [type = InteropUInt32]) ifTrue: [^self uint32].
+	type = InteropString ifTrue: [^self ptr utf16StringAt: 1 maxLength: nil stopAtNull: true].
+	(type between: InteropSByte and: InteropInt32) ifTrue: [^self int32].
+	^self ptr! !
+
+!Boolean methodsFor: '*DotNet-Core' stamp: 'JEP 22/Dec/2026 13:15:00'!
+asDotNETData
+	^DotNETInteropData new boolean: self! !
+
+!Character methodsFor: '*DotNet-Core' stamp: 'JEP 22/Dec/2026 13:15:00'!
+asDotNETData
+	^DotNETInteropData new character: self! !
+
+!CharacterSequence methodsFor: '*DotNet-Core' stamp: 'JEP 22/Dec/2026 13:15:00'!
+asDotNETData
+	^DotNETInteropData new string: self! !
+
+!Float methodsFor: '*DotNet-Core' stamp: 'JEP 22/Dec/2026 13:15:00'!
+asDotNETData
+	^DotNETInteropData new double: self! !
+
+!Integer methodsFor: '*DotNet-Core' stamp: 'JEP 22/Dec/2026 13:15:00'!
+asDotNETData
+	^DotNETInteropData new integer: self! !
+
+!UndefinedObject methodsFor: '*DotNet-Core' stamp: 'JEP 22/Dec/2026 13:15:00'!
+asDotNETData
+	^DotNETInteropData new beEmpty! !
 DotNETTypeCodes initialize!
