@@ -34,10 +34,14 @@ endif()
 message(STATUS "NETHOST_INCLUDE = ${CLRHOST_INCLUDE}")
 include_directories(${NETHOST_INCLUDE})
 
-add_executable(ctonet CtoNET.cpp DotNETCoreLoader.cpp DotNETFrameworkLoader.cpp dllmain.cpp)
-
-target_link_libraries(ctonet ${HOSTFXR_LIB} ${NETHOST_LIB})
+# Common source files and link libraries
+set(CTONET_SOURCES CtoNET.cpp DotNETCoreLoader.cpp DotNETFrameworkLoader.cpp)
+set(CTONET_LINK_LIBS ${HOSTFXR_LIB} ${NETHOST_LIB})
 
 if(UNIX)
-  target_link_libraries(ctonet dl)
+  list(APPEND CTONET_LINK_LIBS dl)
 endif()
+
+# Dynamic library target
+add_library(ctonet SHARED ${CTONET_SOURCES})
+target_link_libraries(ctonet ${CTONET_LINK_LIBS})
