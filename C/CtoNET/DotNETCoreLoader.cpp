@@ -10,7 +10,6 @@
 #ifndef DOTNET_CORE_UNSUPPORTED
 
 #include <cstdlib>
-#include <cassert>
 #include <filesystem>
 
 #include <nethost.h>
@@ -118,10 +117,7 @@ CtoNETAPI* LoadDotNETCoreAndBridgeAssembly()
 
     // Step 1: Load the hostfxr library and get the required functions
     if (!load_hostfxr(&fxr_api))
-    {
-        assert(false && "Failure to load_hostfxr()");
         return nullptr;
-    }
 
     // Step 2: Initialize the hostfxr and get the function pointer to load assemblies
     const std::filesystem::path root_path = std::filesystem::current_path() / "CtoNET-CLR";
@@ -129,7 +125,8 @@ CtoNETAPI* LoadDotNETCoreAndBridgeAssembly()
     load_assembly_and_get_function_pointer_fn load_assembly_and_get_function_pointer = nullptr;
     load_assembly_and_get_function_pointer = get_dotnet_load_assembly(&fxr_api, config_path.c_str());
 
-    assert(load_assembly_and_get_function_pointer != nullptr && "Failure: get_dotnet_load_assembly()");
+    if (!load_assembly_and_get_function_pointer)
+        return nullptr;
 
     // Define the path to the .NET assembly and the type/method we want to invoke
     const std::filesystem::path dotnetlib_path = root_path / "CAPI.dll";
