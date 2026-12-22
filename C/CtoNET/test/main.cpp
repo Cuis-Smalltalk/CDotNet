@@ -1,0 +1,108 @@
+#include "CtoNET.h"
+#include <cstdio>
+#include <cuchar>
+#include <stdexcept>
+#include <ctime>
+#include <string>
+#include <iostream>
+
+void PrintObject(InteropData *object)
+{
+    char16_t* str = ObjectToString(object);
+    std::u16string u16str(str);
+    std::wstring wstr(u16str.begin(), u16str.end());
+    std::wcout << L"[C] Object: " << wstr << std::endl;
+    FreeHGlobal(str);
+}
+
+InteropHandle loadMyLibAssembly()
+{
+    InteropHandle assemblyClass = TypeNamed(u"System.Reflection.Assembly");
+    InteropData asmName, result;
+
+    asmName.dataType = TypeCodes::String;
+    asmName.wstr = u"CtoNET-CLR/TestLib.dll";
+    SendStatic(u"LoadFrom", assemblyClass, 1, &asmName, &result);
+    PrintObject(&result);
+    return result.handle;
+}
+
+InteropHandle getMyLibSetType(InteropHandle assembly)
+{
+    InteropData typeName, result;
+
+    typeName.dataType = TypeCodes::String;
+    typeName.wstr = u"CtoNET.MySet";
+    Send(u"GetType", assembly, 1, &typeName, &result);
+    PrintObject(&result);
+    return result.handle;
+}
+
+InteropHandle constructSet(InteropHandle setType)
+{
+    InteropData result;
+    Construct(setType, 0, NULL, &result);
+    return result.handle;
+}
+
+void useSet(InteropHandle set)
+{
+    InteropData result, arg;
+    arg.dataType = TypeCodes::Int32;
+    arg.int32 = 42;
+    Send(u"Add", set, 1, &arg, &result);
+
+    arg.dataType = TypeCodes::String;
+    arg.wstr = u"Hello from C world!";
+    Send(u"Add", set, 1, &arg, &result);
+
+
+    Send(u"get_Count", set, 0, NULL, &result);
+    printf("Count = %d\n", result.int32);
+
+    arg.dataType = TypeCodes::Int32;
+    arg.int32 = 42;
+    Send(u"Contains", set, 1, &arg, &result);
+    printf("Contains 42 = %d\n", result.int32);
+}
+
+void init()
+{
+    int ok = InitHostingDotNETCore();
+    printf("CtoNET API loaded succeeded: %d\n", ok);
+    if (!ok)
+    {
+        throw std::runtime_error("Failed to initialize .NET Core hosting");
+    }
+    SetLogging(1);
+}
+
+void testSet()
+{
+    init();
+
+    InteropHandle asmHandle = loadMyLibAssembly();
+    InteropHandle setType   = getMyLibSetType(asmHandle);
+    InteropHandle set       = constructSet(setType);
+
+    useSet(set);
+
+    clock_t start = clock();
+    for (int i = 0; i < 100000; i++)
+    {
+        InteropData result, arg;
+        arg.dataType = TypeCodes::Int32;
+        arg.int32 = 42 + i;
+        Send(u"Add", set, 1, &arg, &result);
+    }
+    clock_t end = clock();
+    double elapsed_secs = double(end - start) / CLOCKS_PER_SEC;
+    printf("Added 100000 items in %f seconds\n", elapsed_secs);
+}
+
+
+int main(int argc, char **argv)
+{
+    testSet();
+    return 0;
+}

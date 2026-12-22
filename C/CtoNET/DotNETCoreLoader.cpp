@@ -124,18 +124,18 @@ CtoNETAPI* LoadDotNETCoreAndBridgeAssembly()
     }
 
     // Step 2: Initialize the hostfxr and get the function pointer to load assemblies
-    const char_t *config_path = STR("./DotNetLib.runtimeconfig.json");
+    const char_t *config_path = STR("./CtoNET-CLR/CAPI.runtimeconfig.json");
     load_assembly_and_get_function_pointer_fn load_assembly_and_get_function_pointer = nullptr;
     load_assembly_and_get_function_pointer = get_dotnet_load_assembly(&fxr_api, config_path);
 
     assert(load_assembly_and_get_function_pointer != nullptr && "Failure: get_dotnet_load_assembly()");
 
     // Define the path to the .NET assembly and the type/method we want to invoke
-    const std::string root_path = std::filesystem::current_path().string() + "/";
+    const std::string root_path = std::filesystem::current_path().string() + "/CtoNET-CLR/";
     //const std::string dotnetlib_path = root_path + STR("InteropExample.dll");
     //const char_t *dotnet_type = STR("DotNetLib.Lib, InteropExample");
-    const std::string dotnetlib_path = root_path + STR("InteropBridge.dll");
-    const char_t *dotnet_type = STR("Interop.Bridge, InteropBridge");
+    const std::string dotnetlib_path = root_path + STR("CAPI.dll");
+    const char_t *dotnet_type = STR("CtoNET.CAPI, CAPI");
     const char_t *dotnet_type_method = STR("InitForDotNETCore");
 
     std::cout << "Loading managed assembly: " << dotnetlib_path << std::endl;
@@ -148,7 +148,7 @@ CtoNETAPI* LoadDotNETCoreAndBridgeAssembly()
          dotnetlib_path.c_str(),
          dotnet_type,
          dotnet_type_method,
-         "Interop.InitDelegate, InteropBridge",
+         "CtoNET.InitDelegate, CAPI",
          nullptr,
          (void**)&init_ptr);
    

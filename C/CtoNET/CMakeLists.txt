@@ -45,3 +45,8 @@ endif()
 # Dynamic library target
 add_library(ctonet SHARED ${CTONET_SOURCES})
 target_link_libraries(ctonet ${CTONET_LINK_LIBS})
+
+# Test program
+add_executable(ctonet_test test/main.cpp)
+target_include_directories(ctonet_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(ctonet_test ctonet)
