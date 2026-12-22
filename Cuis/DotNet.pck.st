@@ -118,6 +118,12 @@ SendCasting: selector type: aType receiver: receiver argCount: argCount args: ar
 	<cdecl: void 'SendCasting' (void* void* void* int32 void* void*)>
 	^self externalCallFailed! !
 
+!CtoNET methodsFor: 'as yet unclassified' stamp: 'JEP 22/Dec/2026 13:00:00'!
+SendStatic: selector type: aType argCount: argCount args: args result: result
+	"void SendStatic(const char16_t *selector, InteropHandle aType, int argCount, InteropData *args, InteropData *result)"
+	<cdecl: void 'SendStatic' (void* void* int32 void* void*)>
+	^self externalCallFailed! !
+
 !CtoNET methodsFor: 'as yet unclassified' stamp: 'JEP 28/Jan/2026 15:29:20'!
 SetLogging: detail
 	"void SetLogging(int detail)"
@@ -257,8 +263,9 @@ dataType: anObject
 double
 	^handle doubleAt: 17! !
 
-!DotNETInteropData methodsFor: 'accessing' stamp: 'JEP 15/Dec/2025 15:15:21'!
+!DotNETInteropData methodsFor: 'accessing' stamp: 'JEP 22/Dec/2026 13:00:00'!
 double: anObject
+	self dataType: InteropDouble.
 	handle doubleAt: 17 put: anObject! !
 
 !DotNETInteropData methodsFor: 'accessing' stamp: 'JEP 15/Dec/2025 14:57:43'!

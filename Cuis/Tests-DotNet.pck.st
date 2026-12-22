@@ -34,3 +34,13 @@ test010fetchType
 	data := DotNETInteropData new handle: type.
 	string := ctonet objectToString: data.
 	self assert: (string includesSubString: 'System.Reflection.Assembly')! !
+
+!DotNetTest methodsFor: 'as yet unclassified' stamp: 'JEP 22/Dec/2026 13:00:00'!
+test020sendStatic
+
+	| type arg result |
+	type := ctonet TypeNamed: 'System.Math' asUtf16Bytes.
+	arg := DotNETInteropData new double: 9.0.
+	result := DotNETInteropData new.
+	ctonet SendStatic: 'Sqrt' asUtf16Bytes type: type getHandle argCount: 1 args: arg getHandle result: result getHandle.
+	self assert: 3.0 equals: result double! !
