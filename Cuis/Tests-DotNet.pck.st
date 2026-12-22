@@ -74,3 +74,17 @@ test041refSignalsErrors
 	math := DotNETRef typeNamed: 'System.Math'.
 	self should: [math sendStatic: 'NoSuchMethod' withArguments: #()] raise: DotNETError.
 	self assert: 3.0 equals: (math sendStatic: 'Sqrt' withArguments: #(9.0))! !
+
+!DotNetTest methodsFor: 'as yet unclassified' stamp: 'JEP 22/Dec/2026 13:15:00'!
+test050objectForwardsMessages
+
+	| list copy |
+	list := DotNETObject on: (DotNETRef typeNamed: 'System.Collections.ArrayList') construct.
+	list Add: 42; Insert: 0 value: 'first'.
+	copy := list Clone.
+	copy Add: list.
+	self assert: 2 equals: list get_Count.
+	self assert: 3 equals: copy get_Count.
+	self assert: 'first' equals: (copy get_Item: 0).
+	self assert: (copy Contains: list).
+	self should: [list NoSuchMethod] raise: DotNETError! !

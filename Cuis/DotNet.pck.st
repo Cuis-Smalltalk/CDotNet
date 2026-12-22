@@ -67,6 +67,16 @@ Object subclass: #DotNETRef
 DotNETRef class
 	instanceVariableNames: ''!
 
+!classDefinition: #DotNETObject category: #'DotNet-Core'!
+Object subclass: #DotNETObject
+	instanceVariableNames: 'ref'
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'DotNet-Core'!
+!classDefinition: 'DotNETObject class' category: #'DotNet-Core'!
+DotNETObject class
+	instanceVariableNames: ''!
+
 !DotNETTypeCodes class methodsFor: 'as yet unclassified' stamp: 'JEP 28/Jan/2026 16:03:25'!
 initialize
 	"
@@ -516,4 +526,31 @@ typeNamed: aString
 	type := (CtoNET current TypeNamed: aString asUtf16Bytes) getHandle.
 	type isNull ifTrue: [DotNETError signal: 'type not found: ', aString].
 	^self on: type! !
+
+!DotNETObject methodsFor: 'converting' stamp: 'JEP 22/Dec/2026 13:15:00'!
+asDotNETData
+	^ref asDotNETData! !
+
+!DotNETObject methodsFor: 'calling' stamp: 'JEP 22/Dec/2026 13:15:00'!
+doesNotUnderstand: aMessage
+	"Send to .NET any message that Smalltalk does not know. The .NET name is the first keyword."
+	| result |
+	result := ref send: (aMessage selector asString upTo: $:) withArguments: aMessage arguments.
+	^result class == DotNETRef ifTrue: [self class on: result] ifFalse: [result]! !
+
+!DotNETObject methodsFor: 'printing' stamp: 'JEP 22/Dec/2026 13:15:00'!
+printOn: aStream
+	ref printOn: aStream! !
+
+!DotNETObject methodsFor: 'accessing' stamp: 'JEP 22/Dec/2026 13:15:00'!
+ref
+	^ref! !
+
+!DotNETObject methodsFor: 'accessing' stamp: 'JEP 22/Dec/2026 13:15:00'!
+ref: aDotNETRef
+	ref := aDotNETRef! !
+
+!DotNETObject class methodsFor: 'instance creation' stamp: 'JEP 22/Dec/2026 13:15:00'!
+on: aDotNETRef
+	^self new ref: aDotNETRef! !
 DotNETTypeCodes initialize!
