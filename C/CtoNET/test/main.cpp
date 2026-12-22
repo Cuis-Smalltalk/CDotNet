@@ -22,13 +22,13 @@ void PrintObject(InteropData *object)
     FreeHGlobal(str);
 }
 
-InteropHandle loadMyLibAssembly()
+InteropHandle loadMyLibAssembly(bool framework)
 {
     InteropHandle assemblyClass = TypeNamed(u"System.Reflection.Assembly");
     InteropData asmName, result;
 
     asmName.dataType = TypeCodes::String;
-    asmName.wstr = u"CtoNET-CLR/TestLib.dll";
+    asmName.wstr = framework ? u"CtoNET-CLR/net48/TestLib.dll" : u"CtoNET-CLR/TestLib.dll";
     SendStatic(u"LoadFrom", assemblyClass, 1, &asmName, &result);
     PrintObject(&result);
     return result.handle;
@@ -73,18 +73,21 @@ void useSet(InteropHandle set)
     check(result.dataType == TypeCodes::Boolean && result.int32 == 1, "Contains 42");
 }
 
-void init()
+void init(bool framework)
 {
     check(!Started(), "not started yet");
-    check(InitHostingDotNETCore(), "InitHostingDotNETCore");
+    if (framework)
+        check(InitHostingDotNETFramework(), "InitHostingDotNETFramework");
+    else
+        check(InitHostingDotNETCore(), "InitHostingDotNETCore");
     check(Started(), "started");
 }
 
-void testSet()
+void testSet(bool framework)
 {
-    init();
+    init(framework);
 
-    InteropHandle asmHandle = loadMyLibAssembly();
+    InteropHandle asmHandle = loadMyLibAssembly(framework);
     InteropHandle setType   = getMyLibSetType(asmHandle);
     InteropHandle set       = constructSet(setType);
 
@@ -108,7 +111,7 @@ int main(int argc, char **argv)
 {
     try
     {
-        testSet();
+        testSet(argc > 1 && std::string(argv[1]) == "framework");
     }
     catch (const std::exception &e)
     {

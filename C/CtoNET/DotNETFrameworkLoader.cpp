@@ -5,63 +5,58 @@
 // After the CLR is loaded, it loads the .NET bridge assembly, which provides
 // a table of function pointers that can be used to call .NET methods from C code.
 
-#include <iostream>
 #include "CtoNETAPI.h"
 
-#if !defined(DOTNET_FRAMEWORK_UNSUPPORTED) && defined(_WIN32) // the .NET Framework hosting APIs are only available on Windows
+#ifdef _WIN32 // the .NET Framework only exists on Windows
 #include <windows.h>
 #include <metahost.h>
-
-
-typedef HRESULT (__stdcall *CLRCreateInstanceFn)(REFCLSID clsid, REFIID riid, LPVOID *ppInterface);
-typedef CtoNETAPI* (__cdecl *InitFn)();
+#include <filesystem>
+#include <string>
 
 CtoNETAPI* LoadDotNETFrameworkAndBridgeAssembly()
 {
     HMODULE mscoree = LoadLibraryW(L"mscoree.dll");
     if (!mscoree) return nullptr;
 
-    auto pCLRCreateInstance = (CLRCreateInstanceFn)GetProcAddress(mscoree, "CLRCreateInstance");
-    if (!pCLRCreateInstance) return nullptr;
+    auto createInstance = (CLRCreateInstanceFnPtr)GetProcAddress(mscoree, "CLRCreateInstance");
+    if (!createInstance) return nullptr;
 
     ICLRMetaHost* metaHost = nullptr;
     ICLRRuntimeInfo* runtimeInfo = nullptr;
     ICLRRuntimeHost* runtimeHost = nullptr;
 
-    HRESULT hr = pCLRCreateInstance(CLSID_CLRMetaHost, IID_ICLRMetaHost, (void**)&metaHost);
+    HRESULT hr = createInstance(CLSID_CLRMetaHost, IID_ICLRMetaHost, (void**)&metaHost);
     if (FAILED(hr)) return nullptr;
 
     hr = metaHost->GetRuntime(L"v4.0.30319", IID_ICLRRuntimeInfo, (void**)&runtimeInfo);
     if (FAILED(hr)) return nullptr;
 
-    hr = runtimeInfo->BindToHost(nullptr);
-    hr = runtimeInfo->GetInterface(CLSID_CorRuntimeHost, IID_ICLRRuntimeHost, (void**)&runtimeHost);
+    hr = runtimeInfo->GetInterface(CLSID_CLRRuntimeHost, IID_ICLRRuntimeHost, (void**)&runtimeHost);
     if (FAILED(hr)) return nullptr;
 
     hr = runtimeHost->Start();
     if (FAILED(hr)) return nullptr;
 
-    DWORD retVal = 0;
-    wchar_t resultBuf[128] = {};
+    const std::filesystem::path assembly = std::filesystem::current_path() / "CtoNET-CLR" / "net48" / "CAPI.dll";
+    CtoNETAPI* api = nullptr;
+    DWORD answer = 0;
 
     hr = runtimeHost->ExecuteInDefaultAppDomain(
-        L"InteropBridge.dll",
-        L"Interop.CtoNETAPI",
-        L"Init",
-        L"",
-        resultBuf,
-        &retVal);
+        assembly.c_str(),
+        L"CtoNET.CAPI",
+        L"InitForDotNETFramework",
+        std::to_wstring((intptr_t)&api).c_str(),
+        &answer);
 
-    if (FAILED(hr)) return nullptr;
-
-    void* init_fn_ptr = (void*)(_wcstoui64(resultBuf, nullptr, 16));
-    return ((InitFn)init_fn_ptr)();
+    return SUCCEEDED(hr) ? api : nullptr;
 }
 
 #else
+#include <iostream>
+
 CtoNETAPI* LoadDotNETFrameworkAndBridgeAssembly()
 {
-    std::cerr << ".NET Framework support is disabled." << std::endl;
+    std::cerr << "The .NET Framework only exists on Windows." << std::endl;
     return nullptr;
 }
 #endif

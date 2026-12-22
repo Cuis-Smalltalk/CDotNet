@@ -31,8 +31,7 @@ message(STATUS "NETHOST_DIR = ${NETHOST_DIR}")
 
 add_library(ctonet SHARED CtoNET.cpp DotNETCoreLoader.cpp DotNETFrameworkLoader.cpp)
 target_include_directories(ctonet PRIVATE ${NETHOST_DIR})
-# the .NET Framework loader is not finished
-target_compile_definitions(ctonet PRIVATE NETHOST_USE_AS_STATIC DOTNET_FRAMEWORK_UNSUPPORTED)
+target_compile_definitions(ctonet PRIVATE NETHOST_USE_AS_STATIC)
 target_link_libraries(ctonet PRIVATE
   ${NETHOST_DIR}/${CMAKE_STATIC_LIBRARY_PREFIX}$<$<BOOL:${WIN32}>:lib>nethost${CMAKE_STATIC_LIBRARY_SUFFIX}
   ${CMAKE_DL_LIBS})
@@ -43,3 +42,6 @@ target_include_directories(ctonet_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(ctonet_test ctonet)
 enable_testing()
 add_test(NAME ctonet_test COMMAND ctonet_test WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+if(WIN32)
+  add_test(NAME ctonet_test_framework COMMAND ctonet_test framework WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+endif()

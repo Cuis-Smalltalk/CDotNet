@@ -36,7 +36,11 @@ jobs:
           dotnet build CLR/CDotNET.sln
           dotnet publish CLR/CAPI/CAPI.csproj -c Release -f net8.0 -o dist/CtoNET-CLR
           dotnet publish CLR/TestLib/TestLib.csproj -c Release -f net8.0 -o build/CtoNET-CLR
-          cp dist/CtoNET-CLR/* build/CtoNET-CLR/
+          if [ "$RUNNER_OS" = Windows ]; then
+            dotnet publish CLR/CAPI/CAPI.csproj -c Release -f net48 -o dist/CtoNET-CLR/net48
+            dotnet publish CLR/TestLib/TestLib.csproj -c Release -f net48 -o build/CtoNET-CLR/net48
+          fi
+          cp -r dist/CtoNET-CLR/* build/CtoNET-CLR/
           cmake -S C/CtoNET -B build -DCMAKE_BUILD_TYPE=Release
           cmake --build build --config Release
 
