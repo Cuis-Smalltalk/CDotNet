@@ -151,7 +151,7 @@ CtoNETAPI* LoadDotNETCoreAndBridgeAssembly()
          "CtoNET.InitDelegate, CAPI",
          nullptr,
          (void**)&init_ptr);
-   
+
     if (rc1 != 0 || !init_ptr)
     {
         std::cerr << "[C] Failed to load assembly or get function pointer because of " << std::hex << rc1 << std::endl;
@@ -167,6 +167,5 @@ CtoNETAPI* LoadDotNETCoreAndBridgeAssembly()
 {
     std::cerr << ".NET Core support is disabled." << std::endl;
     return nullptr;
-}   
+}
 #endif
-

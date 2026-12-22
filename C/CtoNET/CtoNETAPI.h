@@ -19,11 +19,11 @@ typedef struct CtoNETAPI {
          InteropHandle receiver,
          int argCount, InteropData *args, InteropData *result);
     void (*SendStatic)(
-        const char16_t *aSelector, 
+        const char16_t *aSelector,
         InteropHandle aType,
         int argCount, InteropData *args, InteropData* data);
    void (*SendCasting)(
-        const char16_t *aSelector, 
+        const char16_t *aSelector,
         InteropHandle aType,
         InteropHandle receiver,
         int argCount, InteropData *args, InteropData* data);

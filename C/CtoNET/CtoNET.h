@@ -62,10 +62,10 @@ extern "C"
 
 	typedef intptr_t InteropHandle;
 
-/** 
+/**
  *  InteropData is the struct used to pass arguments and retvalues forth and back
  *  from/to C/.NET worlds.
- *  Field sizes are mostly platform independent to avoid unnecesary problems, 
+ *  Field sizes are mostly platform independent to avoid unnecesary problems,
  *  specially with respect to 32 and 64 bits.
  *  There is an analogue to this struct in the .NET side, which is used to
  *  marshal data to and from the C side. The .NET struct is defined in
