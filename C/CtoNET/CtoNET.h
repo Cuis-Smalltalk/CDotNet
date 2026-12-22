@@ -106,7 +106,7 @@ extern "C"
 	 * Debugging/logging functions
 	**/
 	CTONET_LINKAGE void CDECL SetLogging(int detail);
-	CTONET_LINKAGE void CDECL PrintObject(InteropData *object);
+	CTONET_LINKAGE char16_t* CDECL ObjectToString(InteropData *object);
 
 	/**
 	 *  Frees a handle to a .NET object, so that the .NET runtime can release the object when appropiate

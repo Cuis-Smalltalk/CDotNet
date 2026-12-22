@@ -6,7 +6,7 @@
 
 typedef struct CtoNETAPI {
     void (*SetLogging)(int detail);
-    void (*ObjectToString)(InteropData *object);
+    char16_t* (*ObjectToString)(InteropData *object);
     void (*FreeGCHandle)(InteropHandle handle);
     void (*FreeHGlobal)(void* data);
     InteropHandle (*TypeNamed)(const char16_t* name);

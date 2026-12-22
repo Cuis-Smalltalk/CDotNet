@@ -47,9 +47,9 @@ extern "C"
 		api->SetLogging(detail);
 	}
 
-	CTONET_LINKAGE void CDECL ObjectToString(InteropData *object)
+	CTONET_LINKAGE char16_t* CDECL ObjectToString(InteropData *object)
 	{
-		api->ObjectToString(object);
+		return api->ObjectToString(object);
 	}
 
 	CTONET_LINKAGE InteropHandle CDECL TypeNamed(const char16_t *name)
