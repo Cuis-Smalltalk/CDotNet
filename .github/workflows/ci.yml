@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: windows-x64, lib: 'build/Release/ctonet.{dll,lib}' }
+          - { os: ubuntu-22.04, name: linux-x64, lib: build/libctonet.so }
+          - { os: macos-15, name: macos-arm64, lib: build/libctonet.dylib }
+          - { os: macos-15-intel, name: macos-x64, lib: build/libctonet.dylib }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        run: |
+          dotnet build CLR/CDotNET.sln
+          dotnet publish CLR/CAPI/CAPI.csproj -c Release -f net8.0 -o dist/CtoNET-CLR
+          dotnet publish CLR/TestLib/TestLib.csproj -c Release -f net8.0 -o build/CtoNET-CLR
+          cp dist/CtoNET-CLR/* build/CtoNET-CLR/
+          cmake -S C/CtoNET -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release
+
+      - name: Test from C
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Package
+        run: |
+          mkdir dist/DotNet
+          cp ${{ matrix.lib }} dist/
+          cp C/CtoNET/CtoNET.h Cuis/*.st LICENSE dist/DotNet/
+          cd dist
+          cmake -E tar cf ../ctonet-${{ matrix.name }}.zip --format=zip -- *
+
+      - name: Test from Cuis
+        if: runner.os != 'Windows'
+        timeout-minutes: 10
+        run: |
+          git clone -q --depth 1 https://github.com/Cuis-Smalltalk/Cuis-Smalltalk-Dev.git "$RUNNER_TEMP/cuis/Cuis-Smalltalk-Dev"
+          tests="$PWD/.github/cuis-tests.st"
+          unzip -q ctonet-${{ matrix.name }}.zip -d "$RUNNER_TEMP/cuis/Cuis-Smalltalk-Dev"
+          cd "$RUNNER_TEMP/cuis/Cuis-Smalltalk-Dev"
+          if [ "$RUNNER_OS" = macOS ]; then
+            CuisVM.app/Contents/MacOS/Squeak -headless CuisImage/Cuis*.image -s "$tests"
+          else
+            CuisVM.app/Contents/Linux-x86_64/squeak -vm-display-null CuisImage/Cuis*.image -s "$tests"
+          fi
+          cat cuis-tests.txt
+          grep -qx PASSED cuis-tests.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ctonet-${{ matrix.name }}
+          path: ctonet-${{ matrix.name }}.zip
