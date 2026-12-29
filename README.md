@@ -39,7 +39,7 @@ Then, in Cuis:
 ```smalltalk
 Feature require: 'DotNet'.
 CtoNET startUpCore.
-list := DotNETObject on: (DotNETRef typeNamed: 'System.Collections.ArrayList') construct.
+list := DotNETObject on: (DotNETHandle typeNamed: 'System.Collections.ArrayList') construct.
 list Add: 42.
 list get_Count
 ```

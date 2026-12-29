@@ -16,16 +16,6 @@ SharedPool subclass: #DotNETTypeCodes
 DotNETTypeCodes class
 	instanceVariableNames: ''!
 
-!classDefinition: #DotNETInteropHandle category: #'DotNet-Core'!
-ExternalObject subclass: #DotNETInteropHandle
-	instanceVariableNames: ''
-	classVariableNames: ''
-	poolDictionaries: ''
-	category: 'DotNet-Core'!
-!classDefinition: 'DotNETInteropHandle class' category: #'DotNet-Core'!
-DotNETInteropHandle class
-	instanceVariableNames: ''!
-
 !classDefinition: #CtoNET category: #'DotNet-Core'!
 ExternalLibrary subclass: #CtoNET
 	instanceVariableNames: ''
@@ -57,19 +47,19 @@ Error subclass: #DotNETError
 DotNETError class
 	instanceVariableNames: ''!
 
-!classDefinition: #DotNETRef category: #'DotNet-Core'!
-Object subclass: #DotNETRef
+!classDefinition: #DotNETHandle category: #'DotNet-Core'!
+Object subclass: #DotNETHandle
 	instanceVariableNames: 'address'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'DotNet-Core'!
-!classDefinition: 'DotNETRef class' category: #'DotNet-Core'!
-DotNETRef class
+!classDefinition: 'DotNETHandle class' category: #'DotNet-Core'!
+DotNETHandle class
 	instanceVariableNames: ''!
 
 !classDefinition: #DotNETObject category: #'DotNet-Core'!
 Object subclass: #DotNETObject
-	instanceVariableNames: 'ref'
+	instanceVariableNames: 'handle'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'DotNet-Core'!
@@ -423,7 +413,7 @@ value
 	(type = InteropUInt16 or: [type = InteropUInt32]) ifTrue: [^self uint32].
 	type = InteropString ifTrue: [^self ptr utf16StringAt: 1 maxLength: nil stopAtNull: true].
 	(type between: InteropSByte and: InteropInt32) ifTrue: [^self int32].
-	^DotNETRef on: self ptr! !
+	^DotNETHandle on: self ptr! !
 
 !Boolean methodsFor: '*DotNet-Core' stamp: 'JEP 22/Dec/2026 13:15:00'!
 asDotNETData
@@ -458,53 +448,53 @@ takeValue
 	self dataType = InteropExceptionWrapper ifTrue: [^[DotNETError signal: value printString] ensure: [value release]].
 	^value! !
 
-!DotNETRef methodsFor: 'initialization' stamp: 'JEP 22/Dec/2026 13:15:00'!
+!DotNETHandle methodsFor: 'initialization' stamp: 'JEP 22/Dec/2026 13:15:00'!
 address: anExternalAddress
 	address := anExternalAddress! !
 
-!DotNETRef methodsFor: 'converting' stamp: 'JEP 22/Dec/2026 13:15:00'!
+!DotNETHandle methodsFor: 'converting' stamp: 'JEP 22/Dec/2026 13:15:00'!
 asDotNETData
 	^DotNETInteropData new beObject; ptr: address! !
 
-!DotNETRef methodsFor: 'calling' stamp: 'JEP 22/Dec/2026 13:15:00'!
+!DotNETHandle methodsFor: 'calling' stamp: 'JEP 22/Dec/2026 13:15:00'!
 construct
 	^self constructWithArguments: #()! !
 
-!DotNETRef methodsFor: 'calling' stamp: 'JEP 22/Dec/2026 13:15:00'!
+!DotNETHandle methodsFor: 'calling' stamp: 'JEP 22/Dec/2026 13:15:00'!
 constructWithArguments: anArray
 	^self with: anArray do: [:args :result |
 		CtoNET current Construct: address argCount: anArray size args: args result: result]! !
 
-!DotNETRef methodsFor: 'calling' stamp: 'JEP 22/Dec/2026 13:15:00'!
+!DotNETHandle methodsFor: 'calling' stamp: 'JEP 22/Dec/2026 13:15:00'!
 send: aString
 	^self send: aString withArguments: #()! !
 
-!DotNETRef methodsFor: 'calling' stamp: 'JEP 22/Dec/2026 13:15:00'!
+!DotNETHandle methodsFor: 'calling' stamp: 'JEP 22/Dec/2026 13:15:00'!
 send: aString with: anObject
 	^self send: aString withArguments: {anObject}! !
 
-!DotNETRef methodsFor: 'calling' stamp: 'JEP 22/Dec/2026 13:15:00'!
+!DotNETHandle methodsFor: 'calling' stamp: 'JEP 22/Dec/2026 13:15:00'!
 send: aString withArguments: anArray
 	^self with: anArray do: [:args :result |
 		CtoNET current Send: aString asUtf16Bytes receiver: address argCount: anArray size args: args result: result]! !
 
-!DotNETRef methodsFor: 'calling' stamp: 'JEP 22/Dec/2026 13:15:00'!
+!DotNETHandle methodsFor: 'calling' stamp: 'JEP 22/Dec/2026 13:15:00'!
 sendStatic: aString withArguments: anArray
 	^self with: anArray do: [:args :result |
 		CtoNET current SendStatic: aString asUtf16Bytes type: address argCount: anArray size args: args result: result]! !
 
-!DotNETRef methodsFor: 'printing' stamp: 'JEP 22/Dec/2026 13:15:00'!
+!DotNETHandle methodsFor: 'printing' stamp: 'JEP 22/Dec/2026 13:15:00'!
 printOn: aStream
 	address isNull ifTrue: [^super printOn: aStream].
 	aStream nextPutAll: (CtoNET current objectToString: self asDotNETData)! !
 
-!DotNETRef methodsFor: 'releasing' stamp: 'JEP 22/Dec/2026 13:15:00'!
+!DotNETHandle methodsFor: 'releasing' stamp: 'JEP 22/Dec/2026 13:15:00'!
 release
 	address isNull ifTrue: [^self].
 	CtoNET current FreeGCHandle: address.
 	address := ExternalAddress new! !
 
-!DotNETRef methodsFor: 'private' stamp: 'JEP 22/Dec/2026 13:15:00'!
+!DotNETHandle methodsFor: 'private' stamp: 'JEP 22/Dec/2026 13:15:00'!
 with: anArray do: aBlock
 	| data buffer result |
 	data := anArray collect: [:each | each asDotNETData].
@@ -513,11 +503,11 @@ with: anArray do: aBlock
 	aBlock value: buffer value: result getHandle.
 	^result takeValue! !
 
-!DotNETRef class methodsFor: 'instance creation' stamp: 'JEP 22/Dec/2026 13:15:00'!
+!DotNETHandle class methodsFor: 'instance creation' stamp: 'JEP 22/Dec/2026 13:15:00'!
 on: anExternalAddress
 	^self new address: anExternalAddress! !
 
-!DotNETRef class methodsFor: 'instance creation' stamp: 'JEP 22/Dec/2026 13:15:00'!
+!DotNETHandle class methodsFor: 'instance creation' stamp: 'JEP 22/Dec/2026 13:15:00'!
 typeNamed: aString
 	| type |
 	type := (CtoNET current TypeNamed: aString asUtf16Bytes) getHandle.
@@ -526,28 +516,28 @@ typeNamed: aString
 
 !DotNETObject methodsFor: 'converting' stamp: 'JEP 22/Dec/2026 13:15:00'!
 asDotNETData
-	^ref asDotNETData! !
+	^handle asDotNETData! !
 
 !DotNETObject methodsFor: 'calling' stamp: 'JEP 22/Dec/2026 13:15:00'!
 doesNotUnderstand: aMessage
 	"Send to .NET any message that Smalltalk does not know. The .NET name is the first keyword."
 	| result |
-	result := ref send: (aMessage selector asString upTo: $:) withArguments: aMessage arguments.
-	^result class == DotNETRef ifTrue: [self class on: result] ifFalse: [result]! !
+	result := handle send: (aMessage selector asString upTo: $:) withArguments: aMessage arguments.
+	^result class == DotNETHandle ifTrue: [self class on: result] ifFalse: [result]! !
 
 !DotNETObject methodsFor: 'printing' stamp: 'JEP 22/Dec/2026 13:15:00'!
 printOn: aStream
-	ref printOn: aStream! !
+	handle printOn: aStream! !
 
 !DotNETObject methodsFor: 'accessing' stamp: 'JEP 22/Dec/2026 13:15:00'!
-ref
-	^ref! !
+handle
+	^handle! !
 
 !DotNETObject methodsFor: 'accessing' stamp: 'JEP 22/Dec/2026 13:15:00'!
-ref: aDotNETRef
-	ref := aDotNETRef! !
+handle: aDotNETHandle
+	handle := aDotNETHandle! !
 
 !DotNETObject class methodsFor: 'instance creation' stamp: 'JEP 22/Dec/2026 13:15:00'!
-on: aDotNETRef
-	^self new ref: aDotNETRef! !
+on: aDotNETHandle
+	^self new handle: aDotNETHandle! !
 DotNETTypeCodes initialize!

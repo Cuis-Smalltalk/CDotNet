@@ -61,10 +61,10 @@ test031stringsSurviveGarbageCollection
 	self assert: 'hello' equals: data value! !
 
 !DotNetTest methodsFor: 'as yet unclassified' stamp: 'JEP 22/Dec/2026 13:15:00'!
-test040refSendsMessages
+test040handleSendsMessages
 
 	| list |
-	list := (DotNETRef typeNamed: 'System.Collections.ArrayList') construct.
+	list := (DotNETHandle typeNamed: 'System.Collections.ArrayList') construct.
 	list send: 'Add' with: 42.
 	list send: 'Add' with: 'hello'.
 	self assert: 2 equals: (list send: 'get_Count').
@@ -74,11 +74,11 @@ test040refSendsMessages
 	list release! !
 
 !DotNetTest methodsFor: 'as yet unclassified' stamp: 'JEP 22/Dec/2026 13:15:00'!
-test041refSignalsErrors
+test041handleSignalsErrors
 
 	| math |
-	self should: [DotNETRef typeNamed: 'No.Such.Type'] raise: DotNETError.
-	math := DotNETRef typeNamed: 'System.Math'.
+	self should: [DotNETHandle typeNamed: 'No.Such.Type'] raise: DotNETError.
+	math := DotNETHandle typeNamed: 'System.Math'.
 	self should: [math sendStatic: 'NoSuchMethod' withArguments: #()] raise: DotNETError.
 	self assert: 3.0 equals: (math sendStatic: 'Sqrt' withArguments: #(9.0))! !
 
@@ -86,7 +86,7 @@ test041refSignalsErrors
 test050objectForwardsMessages
 
 	| list copy |
-	list := DotNETObject on: (DotNETRef typeNamed: 'System.Collections.ArrayList') construct.
+	list := DotNETObject on: (DotNETHandle typeNamed: 'System.Collections.ArrayList') construct.
 	list Add: 42; Insert: 0 value: 'first'.
 	copy := list Clone.
 	copy Add: list.
