@@ -38,7 +38,7 @@ CtoNET class
 
 !classDefinition: #DotNETInteropData category: #'DotNet-Core'!
 ExternalStructure subclass: #DotNETInteropData
-	instanceVariableNames: ''
+	instanceVariableNames: 'address'
 	classVariableNames: 'InteroTypeCodes'
 	poolDictionaries: 'DotNETTypeCodes'
 	category: 'DotNet-Core'!
@@ -338,9 +338,11 @@ payload: anObject
 ptr
 	^handle pointerAt: 17! !
 
-!DotNETInteropData methodsFor: 'accessing' stamp: 'JEP 15/Dec/2025 14:54:33'!
-ptr: anObject
-	handle pointerAt: 17 put: anObject! !
+!DotNETInteropData methodsFor: 'accessing' stamp: 'JEP 29/Dec/2026 14:01:00'!
+ptr: anExternalAddress
+	"Keep anExternalAddress, so that its memory is not freed before the receiver."
+	address := anExternalAddress.
+	handle pointerAt: 17 put: anExternalAddress! !
 
 !DotNETInteropData methodsFor: 'accessing' stamp: 'JEP 15/Dec/2025 14:56:13'!
 uint32
@@ -406,12 +408,7 @@ integer: anInteger
 
 !DotNETInteropData methodsFor: 'accessing' stamp: 'JEP 22/Dec/2026 13:15:00'!
 string: aString
-	"The copy lives outside the image, and has to be released with freeString."
 	self dataType: InteropString; ptr: aString asUtf16Bytes copyToExternalMemory! !
-
-!DotNETInteropData methodsFor: 'releasing' stamp: 'JEP 22/Dec/2026 13:15:00'!
-freeString
-	self dataType = InteropString ifTrue: [self ptr free]! !
 
 !DotNETInteropData methodsFor: 'accessing' stamp: 'JEP 22/Dec/2026 13:15:00'!
 value
@@ -513,7 +510,7 @@ with: anArray do: aBlock
 	data := anArray collect: [:each | each asDotNETData].
 	buffer := ByteArray streamContents: [:stream | data do: [:each | stream nextPutAll: each getHandle]].
 	result := DotNETInteropData new.
-	[aBlock value: buffer value: result getHandle] ensure: [data do: [:each | each freeString]].
+	aBlock value: buffer value: result getHandle.
 	^result takeValue! !
 
 !DotNETRef class methodsFor: 'instance creation' stamp: 'JEP 22/Dec/2026 13:15:00'!

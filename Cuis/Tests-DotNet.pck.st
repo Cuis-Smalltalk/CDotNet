@@ -50,8 +50,15 @@ test030valuesAreConverted
 
 	{nil. true. false. 42. -42. 16r7FFFFFFFFF. -16r7FFFFFFFFF. 16rFFFFFFFFFFFFFFFF. 2.5. $a. 'hello'. ''} do: [:each | | data |
 		data := each asDotNETData.
-		self assert: each equals: data value.
-		data freeString]! !
+		self assert: each equals: data value]! !
+
+!DotNetTest methodsFor: 'as yet unclassified' stamp: 'JEP 29/Dec/2026 14:01:00'!
+test031stringsSurviveGarbageCollection
+
+	| data |
+	data := 'hello' asDotNETData.
+	Smalltalk garbageCollect.
+	self assert: 'hello' equals: data value! !
 
 !DotNetTest methodsFor: 'as yet unclassified' stamp: 'JEP 22/Dec/2026 13:15:00'!
 test040refSendsMessages
