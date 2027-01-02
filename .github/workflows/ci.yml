@@ -20,7 +20,9 @@ jobs:
       matrix:
         include:
           - { os: windows-latest, name: windows-x64, lib: 'build/Release/ctonet.{dll,lib}' }
+          - { os: windows-11-arm, name: windows-arm64, lib: 'build/Release/ctonet.{dll,lib}' }
           - { os: ubuntu-22.04, name: linux-x64, lib: build/libctonet.so }
+          - { os: ubuntu-22.04-arm, name: linux-arm64, lib: build/libctonet.so }
           - { os: macos-15, name: macos-arm64, lib: build/libctonet.dylib }
           - { os: macos-15-intel, name: macos-x64, lib: build/libctonet.dylib }
     runs-on: ${{ matrix.os }}
@@ -41,7 +43,11 @@ jobs:
             dotnet publish CLR/TestLib/TestLib.csproj -c Release -f net48 -o build/CtoNET-CLR/net48
           fi
           cp -r dist/CtoNET-CLR/* build/CtoNET-CLR/
-          cmake -S C/CtoNET -B build -DCMAKE_BUILD_TYPE=Release
+          if [ "$RUNNER_OS" = Windows ] && [ "$RUNNER_ARCH" = ARM64 ]; then
+            cmake -S C/CtoNET -B build -DCMAKE_BUILD_TYPE=Release -A ARM64
+          else
+            cmake -S C/CtoNET -B build -DCMAKE_BUILD_TYPE=Release
+          fi
           cmake --build build --config Release
 
       - name: Test from C
@@ -69,6 +75,8 @@ jobs:
           cd "$RUNNER_TEMP/cuis/Cuis-Smalltalk-Dev"
           if [ "$RUNNER_OS" = macOS ]; then
             CuisVM.app/Contents/MacOS/Squeak -headless CuisImage/Cuis*.image -s "$tests"
+          elif [ "$RUNNER_ARCH" = ARM64 ]; then
+            CuisVM.app/Contents/Linux-arm64/squeak -vm-display-null CuisImage/Cuis*.image -s "$tests"
           else
             CuisVM.app/Contents/Linux-x86_64/squeak -vm-display-null CuisImage/Cuis*.image -s "$tests"
           fi
